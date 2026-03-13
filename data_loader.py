@@ -3,6 +3,9 @@ from inngest._internal.client_lib import client
 from llama_index.readers.file import PDFReader
 from llama_index.core.node_parser import SentenceSplitter
 from dotenv import load_dotenv
+from langchain_google_genai import ChatGoogleGenerativeAI
+from langchain_experimental.graph_transformers import LLMGraphTransformer
+from langchain_core.documents import Document
 
 load_dotenv()
 
@@ -30,3 +33,9 @@ def embed_texts(texts: list[str]) -> list[list[float]]:
 
     return [item.values for item in response.embeddings]
 
+def extract_graph_data(chunks: list[str]):
+    # Use Gemini for graph extraction
+    llm = ChatGoogleGenerativeAI(model="gemini-2.5-flash") 
+    transformer = LLMGraphTransformer(llm=llm)
+    docs = [Document(page_content=c) for c in chunks]
+    return transformer.convert_to_graph_documents(docs)
